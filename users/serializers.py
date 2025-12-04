@@ -6,9 +6,11 @@ User = get_user_model()
 
 class UserRegisterSerializer(serializers.ModelSerializer):
     """
-    Сериализатор для регистрации нового пользователя.
-    - Пароль скрыт от вывода (write_only)
-    - Username не обязателен (генерируется автоматически из email)
+Serializer for registering a new user.
+
+The password is hidden from output (write_only)
+
+Username is not required (it is generated automatically from the email)
     """
     password = serializers.CharField(write_only=True)
 
@@ -21,8 +23,8 @@ class UserRegisterSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         """
-        Создание пользователя с шифрованием пароля.
-        Если username не указан — подставляется email.
+Creating a user with password hashing.
+If a username is not provided, the email is used instead.
         """
         username = validated_data.get("username")
         if not username:

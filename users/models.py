@@ -3,13 +3,13 @@ from django.db import models
 
 
 class UserManager(BaseUserManager):
-    """Менеджер пользователя с авторизацией по email (без username)."""
+    """User manager with email-based authentication (without username)."""
     use_in_migrations = True
 
     def create_user(self, email, password=None, **extra_fields):
-        """Создание обычного пользователя."""
+        """Creation of a regular user."""
         if not email:
-            raise ValueError("Поле email обязательно для заполнения")
+            raise ValueError("The email field is required")
         email = self.normalize_email(email)
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
@@ -17,23 +17,23 @@ class UserManager(BaseUserManager):
         return user
 
     def create_superuser(self, email, password=None, **extra_fields):
-        """Создание суперпользователя."""
+        """Creation of a superuser."""
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
 
         if extra_fields.get("is_staff") is not True:
-            raise ValueError("Суперпользователь должен иметь is_staff=True.")
+            raise ValueError("A superuser must have is_staff=True.")
         if extra_fields.get("is_superuser") is not True:
-            raise ValueError("Суперпользователь должен иметь is_superuser=True.")
+            raise ValueError("A superuser must have is_superuser=True.")
 
         return self.create_user(email, password, **extra_fields)
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-    """Модель пользователя с авторизацией по email (username отключён)."""
+    """User model with email-based authentication (username disabled)."""
 
-    username = None  # отключаем поле username
+    username = None  # disable the field username
     email = models.EmailField(unique=True)
     telegram_id = models.CharField(max_length=50, blank=True, null=True)
 
@@ -44,7 +44,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     objects = UserManager()
 
     USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = []  # никаких дополнительных обязательных полей
+    REQUIRED_FIELDS = []  # no additional required fields
+
+
 
     def __str__(self):
         return self.email

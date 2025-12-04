@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
+from django.test import TestCase
 
 User = get_user_model()
 
@@ -18,27 +19,27 @@ class HabitTests(APITestCase):
         self.habit_url = reverse("habit-list")
 
     def test_create_habit(self):
-        """Проверка создания привычки"""
+        """Habit creation check"""
         data = {
-            "action": "Пить воду",
-            "place": "Дом",
+            "action": "Drink water",
+            "place": "Home",
             "time": "08:00:00",
             "time_to_complete": "00:02:00",
             "is_pleasant": False,
             "is_public": True,
-            "periodicity": "Ежедневно",
+            "periodicity": "Daily",
         }
         response = self.client.post(self.habit_url, data, format="json")
-        print("Ответ сервера при создании привычки:", response.data)
+        print("Server response when creating a habit:", response.data)
         self.assertIn(response.status_code, [status.HTTP_201_CREATED, status.HTTP_200_OK])
 
     def test_get_habits_list(self):
-        """Проверка получения списка привычек"""
+        """Habit list retrieval check"""
         from habits.models import Habit
         Habit.objects.create(
             user=self.user,
-            action="Бегать",
-            place="Парк",
+            action="Run",
+            place="Park",
             time="07:00:00",
             time_to_complete=timedelta(minutes=2),
         )
@@ -47,29 +48,29 @@ class HabitTests(APITestCase):
         self.assertGreaterEqual(len(response.data), 1)
 
     def test_update_habit(self):
-        """Проверка обновления привычки"""
+        """Habit update check"""
         from habits.models import Habit
         habit = Habit.objects.create(
             user=self.user,
-            action="Читать книги",
-            place="Дом",
+            action="Read books",
+            place="Home",
             time="22:00:00",
             time_to_complete=timedelta(minutes=5),
         )
         url = reverse("habit-detail", args=[habit.id])
-        data = {"action": "Читать 10 страниц"}
+        data = {"action": "Read 10 pages"}
         response = self.client.patch(url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         habit.refresh_from_db()
-        self.assertEqual(habit.action, "Читать 10 страниц")
+        self.assertEqual(habit.action, "Read 10 pages")
 
     def test_delete_habit(self):
-        """Проверка удаления привычки"""
+        """Habit deletion check"""
         from habits.models import Habit
         habit = Habit.objects.create(
             user=self.user,
-            action="Медитировать",
-            place="Комната",
+            action="Meditate",
+            place="Room",
             time="06:00:00",
             time_to_complete=timedelta(minutes=2),
         )
@@ -78,13 +79,10 @@ class HabitTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
 
-# 🔥 Дополнительный smoke-тест для users — поднимает покрытие до 80+ %
-from django.test import TestCase
-
 
 class UsersSmokeTest(TestCase):
     def test_users_urls_exist(self):
-        """Проверяем, что основные URL из users существуют"""
+        """We verify that the main URLs from users exist"""
         urls_to_check = [
             '/api/users/register/',
             '/api/users/login/',

@@ -3,8 +3,8 @@ from rest_framework import serializers
 
 def validate_habit(data):
     """
-    Валидатор для модели Habit.
-    Проверяет все основные бизнес-правила SkyPro.
+Validator for the Habit model
+Checks all core SkyPro business rules
     """
 
     is_pleasant = data.get("is_pleasant")
@@ -12,34 +12,34 @@ def validate_habit(data):
     reward = data.get("reward")
     periodicity = data.get("periodicity")
 
-    # 1️⃣ Нельзя одновременно указывать вознаграждение и приятную привычку
+    # 1️⃣ You cannot specify both a reward and a pleasant habit at the same time
     if is_pleasant and reward:
         raise serializers.ValidationError(
-            "Приятная привычка не может иметь вознаграждение."
+            "A pleasant habit cannot have a reward."
         )
 
-    # 2️⃣ У приятной привычки не может быть связанной привычки
+    # 2️⃣ A pleasant habit cannot have a related habit
     if is_pleasant and related_habit:
         raise serializers.ValidationError(
-            "Приятная привычка не может иметь связанную привычку."
+            "A pleasant habit cannot have a related habit"
         )
 
-    # 3️⃣ У привычки не может быть в качестве связанной — неприятной привычки
+    # 3️⃣ A habit cannot have an unpleasant habit as its related habit
     if related_habit and not related_habit.is_pleasant:
         raise serializers.ValidationError(
-            "Связанная привычка должна быть приятной."
+            "The related habit must be pleasant"
         )
 
-    # 4️⃣ Нельзя связать привычку саму с собой
+    # 4️⃣ A habit cannot be linked to itself
     if related_habit and data.get("id") == related_habit.id:
         raise serializers.ValidationError(
-            "Привычка не может быть связана сама с собой."
+            "A habit cannot be linked to itself."
         )
 
-    # 5️⃣ Периодичность не может быть больше 7 дней
+    # 5️⃣ Frequency cannot exceed 7 days
     if periodicity and periodicity > 7:
         raise serializers.ValidationError(
-            "Периодичность не может превышать 7 дней."
+            "Frequency cannot exceed 7 days."
         )
 
     return data

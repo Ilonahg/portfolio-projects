@@ -10,13 +10,13 @@ User = get_user_model()
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     """
-    Кастомный сериализатор для JWT.
-    Авторизация выполняется по email, а не по username.
+Custom serializer for JWT.
+Authentication is performed using email instead of username.
     """
 
     @classmethod
     def get_token(cls, user):
-        """Добавляем в токен полезную информацию о пользователе."""
+        """Add useful information about the user to the token."""
         token = super().get_token(user)
         token["email"] = user.email
         token["first_name"] = user.first_name
@@ -26,16 +26,16 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     """
-    Возвращает пару токенов (access и refresh)
-    при успешной авторизации по email и паролю.
+Returns a pair of tokens (access and refresh)
+upon successful authentication using email and password.
     """
     serializer_class = CustomTokenObtainPairSerializer
 
 
 class UserRegisterSerializer(ModelSerializer):
     """
-    Сериализатор для регистрации пользователя.
-    Создаёт нового пользователя с email и паролем.
+Serializer for user registration.
+Creates a new user with an email and password.
     """
 
     class Meta:
@@ -43,25 +43,25 @@ class UserRegisterSerializer(ModelSerializer):
         fields = ("email", "first_name", "last_name", "password")
 
     def create(self, validated_data):
-        """Создание пользователя с хешированным паролем."""
+        """Creating a user with a hashed password."""
         user = User.objects.create_user(**validated_data)
         return user
 
 
 class UserRegisterView(generics.CreateAPIView):
     """
-    Эндпоинт для регистрации новых пользователей.
+    Endpoint for registering new users.
     """
     queryset = User.objects.all()
     serializer_class = UserRegisterSerializer
     permission_classes = [permissions.AllowAny]
 
     def post(self, request, *args, **kwargs):
-        """Создаёт пользователя и возвращает сообщение об успехе."""
+        """Creates a user and returns a success message."""
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(
-            {"message": "Пользователь успешно зарегистрирован!"},
+            {"message":"User successfully registered!"},
             status=status.HTTP_201_CREATED
         )

@@ -1,8 +1,11 @@
 """
-Маршруты для работы с пользователями:
-- регистрация,
-- авторизация (JWT),
-- обновление токенов.
+Routes for working with users:
+
+registration,
+
+authentication (JWT),
+
+token refresh.
 """
 
 from django.urls import path
@@ -10,12 +13,12 @@ from .views import UserRegisterView, CustomTokenObtainPairView
 from rest_framework_simplejwt.views import TokenRefreshView
 
 urlpatterns = [
-    # Регистрация нового пользователя
+    # Registration of a new user
     path("register/", UserRegisterView.as_view(), name="register"),
 
-    # Авторизация по email и получение пары токенов (access + refresh)
+    # Authentication via email and retrieval of a token pair (access + refresh)
     path("login/", CustomTokenObtainPairView.as_view(), name="token_obtain_pair"),
 
-    # Обновление access токена с помощью refresh токена
+    # Refreshing the access token using the refresh token
     path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
 ]

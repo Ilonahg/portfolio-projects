@@ -6,12 +6,12 @@ from .serializers import HabitSerializer
 
 class HabitViewSet(viewsets.ModelViewSet):
     """
-    Вьюсет для управления привычками.
+ViewSet for managing habits.
 
-    Реализует CRUD-операции:
-    - создание, редактирование и удаление привычек текущего пользователя;
-    - просмотр своих привычек;
-    - просмотр публичных привычек других пользователей.
+Implements CRUD operations:
+- creating, editing, and deleting habits of the current user;
+- viewing own habits;
+- viewing public habits of other users.
     """
 
     queryset = Habit.objects.all()
@@ -20,19 +20,18 @@ class HabitViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         """
-        Возвращает привычки, доступные пользователю.
+   Returns the habits available to the user.
 
-        Пользователь видит:
-        - свои собственные привычки;
-        - публичные привычки других пользователей.
+    The user sees:
+    - their own habits;
+    - public habits of other users.
         """
         return Habit.objects.filter(Q(user=self.request.user) | Q(is_public=True))
 
     def perform_create(self, serializer):
         """
-        Присваивает текущего пользователя при создании привычки.
+    Assigns the current user when creating a habit.
 
-        Это гарантирует, что каждая привычка принадлежит пользователю,
-        создавшему её.
+    This ensures that each habit belongs to the user who created it.
         """
         serializer.save(user=self.request.user)

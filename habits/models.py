@@ -6,10 +6,10 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 
 class Habit(models.Model):
     """
-    Модель привычки.
+   Habit model
 
-    Описывает привычку пользователя, включая действие, место, время,
-    периодичность, вознаграждение и признак публичности.
+   Describes a user's habit, including the action, location, time,
+   frequency, reward, and public visibility flag
     """
 
     user = models.ForeignKey(
@@ -21,46 +21,46 @@ class Habit(models.Model):
     action = models.CharField(
         max_length=255,
         verbose_name="Действие",
-        help_text="Действие, которое необходимо выполнить."
+        help_text="The action that needs to be performed"
     )
     place = models.CharField(
         max_length=255,
         blank=True,
         null=True,
-        verbose_name="Место",
-        help_text="Место, где выполняется привычка."
+        verbose_name="Place",
+        help_text="The place where the habit is performed"
     )
     time = models.TimeField(
-        verbose_name="Время выполнения",
-        help_text="Время, когда нужно выполнять привычку."
+        verbose_name="Execution time",
+        help_text="The time when the habit should be performed"
     )
     time_to_complete = models.DurationField(
         default=timedelta(minutes=2),
-        verbose_name="Время на выполнение",
-        help_text="Предполагаемое время на выполнение привычки (до 120 секунд)."
+        verbose_name="Time required to complete the habit",
+        help_text="Estimated time to complete the habit (up to 120 seconds)"
     )
     is_pleasant = models.BooleanField(
         default=False,
-        verbose_name="Признак приятной привычки",
-        help_text="Указывает, является ли привычка приятной."
+        verbose_name="Indicator of a pleasant habit",
+        help_text="Indicates whether the habit is pleasant"
     )
     is_public = models.BooleanField(
         default=True,
-        verbose_name="Публичная привычка",
-        help_text="Если истина, привычка видна другим пользователям."
+        verbose_name="Public habit",
+        help_text="If true, the habit is visible to other users"
     )
     periodicity = models.PositiveSmallIntegerField(
         default=1,
         validators=[MinValueValidator(1), MaxValueValidator(7)],
-        verbose_name="Периодичность (в днях)",
-        help_text="Как часто выполняется привычка (от 1 до 7 дней)."
+        verbose_name="Frequency (in days)",
+        help_text="How often the habit is performed (from 1 to 7 days)"
     )
     reward = models.CharField(
         max_length=255,
         blank=True,
         null=True,
-        verbose_name="Вознаграждение",
-        help_text="Чем пользователь себя вознаградит за выполнение привычки."
+        verbose_name="Reward",
+        help_text="How the user will reward themselves for completing the habit"
     )
     related_habit = models.ForeignKey(
         "self",
@@ -68,15 +68,15 @@ class Habit(models.Model):
         null=True,
         blank=True,
         related_name="linked_habits",
-        verbose_name="Связанная привычка",
-        help_text="Приятная привычка, связанная с выполнением основной привычки."
+        verbose_name="Related habit",
+        help_text="A pleasant habit associated with completing the main habit"
     )
 
     def __str__(self):
-        """Возвращает строковое представление привычки."""
+        """Returns the string representation of the habit"""
         return f"{self.action} ({self.user})"
 
     class Meta:
-        """Метаданные модели Habit."""
-        verbose_name = "Привычка"
-        verbose_name_plural = "Привычки"
+        """Habit model metadata"""
+        verbose_name = "Habit"
+        verbose_name_plural = "Habits"

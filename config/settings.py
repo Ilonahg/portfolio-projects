@@ -1,32 +1,32 @@
 """
 Django settings for config project.
 
-Настройки проекта для трекера привычек.
-Все чувствительные данные загружаются из .env файла.
+Project settings for the habit tracker.
+All sensitive data is loaded from the .env file.
 """
 
 import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# === Загружаем переменные окружения ===
+# === Load environment variables ===
 load_dotenv()
 
-# === Пути ===
+# === Paths ===
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# === Основные настройки ===
+# === Main settings ===
 SECRET_KEY = os.getenv("SECRET_KEY", "unsafe-secret-key")
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
 
-# === Telegram настройки ===
+# === Telegram settings ===
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
-# === Приложения ===
+# === Apps ===
 INSTALLED_APPS = [
-    # стандартные
+    # standart
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -34,13 +34,13 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    # сторонние
+    # third-party
     "rest_framework",
     "rest_framework_simplejwt",
     "drf_yasg",
     "django_celery_beat",
 
-    # наши приложения
+    # our apps
     "users",
     "habits",
     "corsheaders",
@@ -60,7 +60,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "config.urls"
 
-# === Шаблоны ===
+
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
@@ -78,7 +78,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# === База данных ===
+
 
 DATABASES = {
     "default": {
@@ -88,7 +88,7 @@ DATABASES = {
 }
 
 
-# === Валидация паролей ===
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -96,16 +96,16 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# === Интернационализация ===
+
 LANGUAGE_CODE = "ru-ru"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 
-# === Статика ===
+
 STATIC_URL = "static/"
 
-# === Основные настройки REST Framework ===
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
@@ -114,10 +114,10 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 5,
 }
 
-# === Пользовательская модель ===
+
 AUTH_USER_MODEL = "users.User"
 
-# === Настройки Celery ===
+
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/0")
 CELERY_ACCEPT_CONTENT = ["json"]
@@ -125,18 +125,18 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = "UTC"
 
-# === CORS настройки ===
 
-CORS_ALLOW_ALL_ORIGINS = False  # безопаснее, чем True
+
+CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",  # фронтенд на React/Vue
+    "http://localhost:3000",
     "http://127.0.0.1:3000",
 ]
 
-# Разрешить передачу авторизационных заголовков (JWT)
+# Allow sending authorization headers (JWT)
 CORS_ALLOW_CREDENTIALS = True
 
-# Дополнительно, если нужно разрешить конкретные заголовки
+# Additionally, if specific headers need to be allowed
 CORS_ALLOW_HEADERS = [
     "content-type",
     "authorization",

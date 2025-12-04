@@ -10,18 +10,18 @@ User = get_user_model()
 
 class HabitTests(APITestCase):
     """
-    Набор тестов для проверки CRUD-функционала модели Habit.
+Test suite for verifying the CRUD functionality of the Habit model.
 
-    Проверяются:
-    - создание привычки;
-    - получение списка привычек (с пагинацией);
-    - обновление привычки;
-    - удаление привычки;
-    - строковое представление модели.
+It checks:
+- creating a habit;
+- retrieving the list of habits (with pagination);
+- updating a habit;
+- deleting a habit;
+- string representation of the model.
     """
 
     def setUp(self):
-        """Создаёт тестового пользователя и аутентифицирует его."""
+        """Creates a test user and authenticates them"""
         self.user = User.objects.create_user(
             email="test@example.com",
             username="testuser",
@@ -31,7 +31,7 @@ class HabitTests(APITestCase):
         self.habit_url = reverse("habit-list")
 
     def test_create_habit(self):
-        """Проверяет создание новой привычки пользователем."""
+        """Checks creating a new habit by the user"""
         data = {
             "action": "Пить воду",
             "place": "Дом",
@@ -39,7 +39,7 @@ class HabitTests(APITestCase):
             "time_to_complete": "00:01:30",
             "is_pleasant": False,
             "is_public": True,
-            "periodicity": 1,  # теперь числовое поле (дни)
+            "periodicity": 1,  # now a numeric field (days)
         }
         response = self.client.post(self.habit_url, data, format="json")
 
@@ -50,11 +50,11 @@ class HabitTests(APITestCase):
         self.assertTrue(Habit.objects.exists())
 
     def test_get_habits_list(self):
-        """Проверяет получение списка привычек (учитывая пагинацию)."""
+        """Checks retrieving the list of habits (considering pagination)"""
         Habit.objects.create(
             user=self.user,
-            action="Бегать",
-            place="Парк",
+            action="Run",
+            place="Park",
             time="07:00:00",
             time_to_complete=timedelta(minutes=2),
         )
@@ -62,37 +62,37 @@ class HabitTests(APITestCase):
         response = self.client.get(self.habit_url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-        # Проверяем наличие результатов
+        # Check that results are present
         results = response.data.get("results", response.data)
         self.assertGreaterEqual(len(results), 1)
 
     def test_update_habit(self):
-        """Проверяет возможность обновления привычки."""
+        """Checks the ability to update a habit"""
         habit = Habit.objects.create(
             user=self.user,
-            action="Читать книги",
-            place="Дом",
+            action="read books",
+            place="Home",
             time="22:00:00",
             time_to_complete=timedelta(minutes=1),
         )
         url = reverse("habit-detail", args=[habit.id])
-        data = {"action": "Читать 10 страниц"}
+        data = {"action": "read 10 pages"}
 
         response = self.client.patch(url, data, format="json")
 
         if response.status_code != status.HTTP_200_OK:
-            print("\nОшибка при обновлении:", response.data)
+            print("\nError while updating:", response.data)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         habit.refresh_from_db()
-        self.assertEqual(habit.action, "Читать 10 страниц")
+        self.assertEqual(habit.action, "Read 10 pages")
 
     def test_delete_habit(self):
-        """Проверяет удаление привычки пользователем."""
+        """Checks deleting a habit by the user"""
         habit = Habit.objects.create(
             user=self.user,
-            action="Медитировать",
-            place="Комната",
+            action="Meditate",
+            place="Room",
             time="06:00:00",
             time_to_complete=timedelta(minutes=1),
         )
@@ -101,17 +101,17 @@ class HabitTests(APITestCase):
         response = self.client.delete(url)
 
         if response.status_code != status.HTTP_204_NO_CONTENT:
-            print("\nОшибка при удалении:", response.data)
+            print("\nError while deleting:", response.data)
 
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(Habit.objects.filter(id=habit.id).exists())
 
     def test_habit_str(self):
-        """Проверяет строковое представление модели Habit."""
+        """Checks the string representation of the Habit model"""
         habit = Habit.objects.create(
             user=self.user,
-            action="Тестовое действие",
-            place="Офис",
+            action="Test action",
+            place="Office",
             time="09:00:00",
             time_to_complete=timedelta(minutes=1),
         )

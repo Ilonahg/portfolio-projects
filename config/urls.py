@@ -1,11 +1,11 @@
 """
-Главный файл маршрутов проекта Habit Tracker.
+Main routing file for the Habit Tracker project
 
-Содержит:
-- Админ-панель
-- Маршруты для пользователей (регистрация, JWT авторизация)
-- Маршруты для привычек
-- Swagger и ReDoc для документации
+Includes:
+Admin panel
+Routes for users (registration, JWT authentication)
+Routes for habits
+Swagger and ReDoc documentation
 """
 
 from django.contrib import admin
@@ -14,7 +14,7 @@ from rest_framework import permissions
 from drf_yasg.views import get_schema_view
 from drf_yasg import openapi
 
-# === Swagger конфигурация ===
+# === Swagger configuration ===
 schema_view = get_schema_view(
     openapi.Info(
         title="Habit Tracker API",
@@ -27,17 +27,17 @@ schema_view = get_schema_view(
     permission_classes=(permissions.AllowAny,),
 )
 
-# === Основные маршруты ===
+# === main paths ===
 urlpatterns = [
     path("admin/", admin.site.urls),
 
-    # Пользователи: регистрация и JWT авторизация
+    # Users: registration and JWT authentication
     path("api/users/", include("users.urls")),
 
-    # Привычки (CRUD, публичные привычки, пагинация и т.д.)
+    # Habits (CRUD, public habits, pagination, etc.)
     path("api/habits/", include("habits.urls")),
 
-    # Swagger и ReDoc — документация API
+    # Swagger and ReDoc — documentation API
     path("swagger/", schema_view.with_ui("swagger", cache_timeout=0), name="schema-swagger-ui"),
     path("redoc/", schema_view.with_ui("redoc", cache_timeout=0), name="schema-redoc"),
 ]

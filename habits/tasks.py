@@ -7,44 +7,44 @@ from .models import Habit
 @shared_task
 def send_habit_reminder(habit_id):
     """
-    Отправляет напоминание в Telegram о необходимости выполнить привычку.
+Sends a reminder in Telegram to perform the habit.
 
-    Аргументы:
-        habit_id (int): Идентификатор привычки, для которой нужно отправить уведомление.
+Args:
+    habit_id (int): Identifier of the habit for which the notification should be sent.
 
-    Функция получает объект привычки из базы данных, формирует текст напоминания
-    и отправляет его пользователю через Telegram Bot API.
+The function retrieves the habit object from the database, composes the reminder text
+and sends it to the user via the Telegram Bot API.
     """
-    print(f"📬 Задача Celery запущена для habit_id={habit_id}")
+    print(f"📬 Celery task started for habit_id={habit_id}")
 
     try:
-        # Получаем привычку по ID
+        # Retrieve habit by ID
         habit = Habit.objects.get(id=habit_id)
 
-        # Формируем сообщение
+        # Compose the message
         message = (
-            f"🔔 Напоминание! Пора выполнить привычку: "
+            f"🔔 Reminder! It's time to perform the habit: "
             f"{habit.action} в {habit.time.strftime('%H:%M')}."
         )
-        print("📨 Сообщение для Telegram:", message)
+        print("📨 Message for Telegram:", message)
 
-        # Достаём токен и chat_id из переменных окружения
+        # Retrieve the token and chat_id from environment variables
         bot_token = settings.TELEGRAM_BOT_TOKEN
         chat_id = settings.TELEGRAM_CHAT_ID
-        print(f"Используем токен: {bot_token[:10]}... и chat_id: {chat_id}")
+        print(f"Use the token: {bot_token[:10]}... и chat_id: {chat_id}")
 
-        # Отправляем сообщение пользователю
+        # Send the message to the user
         if bot_token and chat_id:
             response = requests.post(
                 f"https://api.telegram.org/bot{bot_token}/sendMessage",
                 data={"chat_id": chat_id, "text": message},
                 timeout=10
             )
-            print("📤 Ответ Telegram:", response.status_code, response.text)
+            print("📤 Answer Telegram:", response.status_code, response.text)
         else:
-            print("⚠️ Отсутствуют TELEGRAM_BOT_TOKEN или TELEGRAM_CHAT_ID в настройках.")
+            print("⚠️ Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID in settings.")
 
     except Habit.DoesNotExist:
-        print(f"⚠️ Привычка с id={habit_id} не найдена. Напоминание не отправлено.")
+        print(f"⚠️ Habit с id={habit_id} is not found. Reminder not sent.")
     except Exception as e:
-        print(f"❌ Ошибка при отправке уведомления: {e}")
+        print(f"❌ Error while sending the notification: {e}")

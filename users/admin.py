@@ -5,9 +5,9 @@ from .models import User
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
-    """Настройки отображения модели User в админке."""
+    """Display settings of the User model in the admin panel."""
 
-    # Поля, которые будут отображаться в списке пользователей
+    # Fields that will be displayed in the user list
     list_display = ('email', 'is_staff', 'is_active')
 
     # Поля, доступные для редактирования
@@ -16,7 +16,7 @@ class UserAdmin(BaseUserAdmin):
         ('Права доступа', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
     )
 
-    # Поля для создания нового пользователя в админке
+    # Fields for creating a new user in the admin panel
     add_fieldsets = (
         (None, {
             'classes': ('wide',),

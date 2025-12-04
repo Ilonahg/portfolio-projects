@@ -5,23 +5,23 @@ from .models import Habit
 
 class HabitSerializer(serializers.ModelSerializer):
     """
-    Сериализатор для модели Habit.
+   Serializer for the Habit model
 
-    Отвечает за валидацию и преобразование данных привычек между моделью
-    и JSON-форматом для API.
+   Responsible for validating and transforming habit data between the model
+   and JSON format for the API
     """
 
     class Meta:
-        """Мета-класс, определяющий модель и поля сериализатора."""
+        """Meta-class defining the model and serializer fields"""
         model = Habit
         fields = "__all__"
         read_only_fields = ("user",)
 
     def validate_time_to_complete(self, value):
         """
-        Проверяет, что время выполнения привычки не превышает 2 минуты.
+Validates that the habit execution time does not exceed 2 minutes
 
-        Преобразует строку формата '00:02:00' в timedelta и выполняет валидацию.
+Converts a '00:02:00' formatted string into a timedelta and performs validation
         """
         if isinstance(value, str):
             try:
@@ -29,11 +29,11 @@ class HabitSerializer(serializers.ModelSerializer):
                 value = timedelta(hours=hours, minutes=minutes, seconds=seconds)
             except Exception:
                 raise serializers.ValidationError(
-                    "Неверный формат времени выполнения. Используйте формат HH:MM:SS."
+                    "Invalid execution time format. Use HH:MM:SS format"
                 )
 
         if value > timedelta(minutes=2):
             raise serializers.ValidationError(
-                "Время выполнения не может превышать 2 минуты."
+                "Execution time cannot exceed 2 minutes"
             )
         return value

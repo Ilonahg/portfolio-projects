@@ -1,181 +1,191 @@
-# 🕒 Habit Tracker API
+🕒 Habit Tracker API
 
-**Habit Tracker** — это Django REST API-сервис для управления привычками и напоминаниями о них.  
-Проект создан в рамках курсовой работы и демонстрирует:
-- работу с DRF (Django REST Framework),
-- Celery для отложенных задач,
-- интеграцию с Telegram-ботом,
-- валидацию данных,
-- пагинацию, права доступа и тестирование кода.
+Habit Tracker is a Django REST API service for managing habits and their reminders.
+The project was created as part of a coursework assignment and demonstrates:
 
----
+working with DRF (Django REST Framework),
 
-## 🚀 Основной функционал
+Celery for scheduled tasks,
 
-- Регистрация и аутентификация пользователей  
-- Создание, редактирование и удаление привычек  
-- Возможность делиться привычками (публичные привычки)  
-- Отдельное поле для «приятных привычек»  
-- Периодичность выполнения (ежедневно, раз в неделю и т.д.)  
-- Telegram-уведомления о привычках  
-- Пагинация списков привычек  
-- Ограничения по времени выполнения (не более 120 секунд)  
-- Отложенные задачи через **Celery + Redis**
+integration with a Telegram bot,
 
----
+data validation,
 
-## 🧩 Технологии проекта
+pagination, permissions, and code testing.
 
-| Категория | Используемые технологии |
-|------------|-------------------------|
-| Ядро проекта | **Python 3.12**, **Django 5**, **Django REST Framework** |
-| Асинхронные задачи | **Celery + Redis** |
-| База данных | **SQLite** (по умолчанию), возможно подключение PostgreSQL |
-| Авторизация | JWT-токены через `SimpleJWT` |
-| Валидация и права | DRF Permissions, кастомные валидаторы |
-| Тестирование | `unittest`, `pytest`, `coverage` |
-| Telegram | `python-telegram-bot` |
-| CORS | `django-cors-headers` |
-| Контейнеризация | Поддержка Docker (опционально) |
+🚀 Core Functionality
 
----
+User registration and authentication
 
-## ⚙️ Установка и запуск
+Creating, editing, and deleting habits
 
-### 1️⃣ Клонируй репозиторий
-```bash
-git clone https://github.com/Ilonahg/course_work5.git
+Ability to share habits (public habits)
+
+A separate field for “pleasant habits”
+
+Execution periodicity (daily, weekly, etc.)
+
+Telegram notifications about habits
+
+Pagination of habit lists
+
+Execution time limit (no more than 120 seconds)
+
+Delayed tasks via Celery + Redis
+
+🧩 Project Technologies
+Category	Technologies Used
+Project Core	Python 3.12, Django 5, Django REST Framework
+Asynchronous Tasks	Celery + Redis
+Database	SQLite by default, PostgreSQL available
+Authorization	JWT tokens via SimpleJWT
+Validation & Permissions	DRF Permissions, custom validators
+Testing	unittest, pytest, coverage
+Telegram	python-telegram-bot
+CORS	django-cors-headers
+Containerization	Docker support (optional)
+⚙️ Installation & Setup
+1️⃣ Clone the repository
+git clone https://github.com/Ilonahg/portfolio-projects
 cd habit_tracker
-2️⃣ Создай виртуальное окружение
- 
+
+2️⃣ Create a virtual environment
 python -m venv venv
 source venv/bin/activate        # Linux/macOS
 venv\Scripts\activate           # Windows
-3️⃣ Установи зависимости
- 
+
+3️⃣ Install dependencies
 pip install -r requirements.txt
-4️⃣ Настрой переменные окружения .env
-Создай файл .env в корне проекта и добавь туда:
 
- 
+4️⃣ Configure environment variables (.env)
+
+Create a .env file in the project root and add:
+
 DEBUG=True
-SECRET_KEY=секретный_ключ_django
+SECRET_KEY=django_secret_key
 ALLOWED_HOSTS=127.0.0.1,localhost
-TELEGRAM_TOKEN=твой_токен_бота
-TELEGRAM_CHAT_ID=твой_id_в_телеграме
+TELEGRAM_TOKEN=your_bot_token
+TELEGRAM_CHAT_ID=your_telegram_id
 CELERY_BROKER_URL=redis://localhost:6379/0
-📡 Запуск сервера
-Запуск Django
- 
+
+📡 Server Launch
+Start Django
 python manage.py runserver
-Запуск Celery (в отдельном окне)
 
+Start Celery (in another terminal)
 celery -A config worker -l info
-Запуск Redis (если не запущен)
 
+Start Redis (if not already running)
 redis-server
-🔗 Основные API-эндпоинты
-👤 Пользователи
-Метод	URL	Описание
-POST	/api/users/register/	Регистрация пользователя
-POST	/api/users/login/	Авторизация (JWT)
-GET	/api/users/profile/	Просмотр профиля
 
-✅ Привычки
-Метод	URL	Описание
-GET	/api/habits/	Список привычек
-POST	/api/habits/	Создать новую привычку
-GET	/api/habits/{id}/	Просмотр одной привычки
-PATCH	/api/habits/{id}/	Обновить привычку
-DELETE	/api/habits/{id}/	Удалить привычку
+🔗 Main API Endpoints
+👤 Users
+Method	URL	Description
+POST	/api/users/register/	User registration
+POST	/api/users/login/	Authentication (JWT)
+GET	/api/users/profile/	View profile
+✅ Habits
+Method	URL	Description
+GET	/api/habits/	Habit list
+POST	/api/habits/	Create a new habit
+GET	/api/habits/{id}/	View a habit
+PATCH	/api/habits/{id}/	Update a habit
+DELETE	/api/habits/{id}/	Delete a habit
+🔒 Permissions
 
-🔒 Права доступа
-Пользователь может видеть только свои привычки и публичные других.
+A user can see only their own habits and public habits of others.
+Deletion and editing are allowed only for one’s own habits.
 
-Удаление и редактирование — только своих привычек.
+Validators ensure:
 
-Валидаторы проверяют:
+execution time ≤ 120 seconds,
 
-время выполнения ≤ 120 секунд,
+at least one of the fields is provided: reward or related_habit,
 
-наличие хотя бы одного из полей: reward или related_habit,
+“pleasant habits” cannot have a reward.
 
-«приятные» привычки не могут иметь вознаграждение.
+⏰ Celery Tasks
 
-⏰ Celery задачи
-Celery используется для автоматической отправки напоминаний о привычках.
-Каждая привычка с заданным временем формирует отложенную задачу, которая отправляет уведомление в Telegram.
+Celery is used for automatic habit reminder notifications.
+Each habit with a specified time creates a scheduled task that sends a Telegram reminder.
 
-🧪 Тестирование
-Все основные компоненты проекта покрыты тестами:
+🧪 Testing
 
-создание, обновление и удаление привычек,
+All main components are covered with tests:
 
-аутентификация пользователей,
+habit creation, updating, and deletion,
 
-проверка эндпоинтов и валидаторов.
+user authentication,
 
-Запуск тестов:
- 
+endpoint and validator checks.
+
+Run tests:
+
 python manage.py test
-Проверка покрытия кода:
- 
+
+
+Code coverage:
+
 coverage run --source='.' manage.py test
 coverage report
-📊 Результат покрытия:
 
-Общее покрытие кода — 80%, что соответствует требованиям курсовой работы.
 
-🧼 Качество кода
-Код соответствует стандартам PEP8 и проверен с помощью flake8:
+📊 Overall coverage: 80%, meeting course requirements.
 
- 
+🧼 Code Quality
+
+The code complies with PEP8 and was checked with flake8:
+
 flake8 . --exclude=migrations
-✅ Результат — 100 % без ошибок.
 
-📁 Структура проекта
- 
+
+✅ Result — 100% error free.
+
+📁 Project Structure
 habit_tracker/
 │
-├── config/                # Настройки проекта Django
+├── config/                # Django project settings
 │   ├── settings.py
 │   ├── urls.py
 │   ├── celery.py
 │
-├── users/                 # Приложение пользователей
+├── users/                 # Users app
 │   ├── models.py
 │   ├── serializers.py
 │   ├── views.py
 │   ├── tests.py
 │
-├── habits/                # Приложение привычек
+├── habits/                # Habits app
 │   ├── models.py
 │   ├── views.py
 │   ├── validators.py
 │   ├── tasks.py
 │   ├── tests.py
 │
-├── requirements.txt       # Зависимости проекта
+├── requirements.txt
 ├── manage.py
 └── README.md
-🧠 Автор и контакты
-Автор: Гогильчин Илона Дмитриевна
-Проект: Курсовая работа «Трекер привычек»
-GitHub: https://github.com/Ilonahg/course_work5.git
 
-🏁 Заключение
-Проект успешно реализует требования курсовой работы:
+🧠 Author & Contacts
 
-REST API с CRUD-операциями,
+Author: Ilona Hohilchyn
+Project: Course Work — “Habit Tracker”
+GitHub: https://github.com/Ilonahg/portfolio-projects
 
-интеграция с Telegram,
+🏁 Conclusion
 
-Celery-задачи,
+The project successfully implements the requirements of the coursework:
 
-JWT-аутентификация,
+REST API with CRUD operations
 
-покрытие тестами ≥ 80%,
+Telegram integration
 
-соблюдение стиля кода.
+Celery tasks
 
-✅ Готов к демонстрации и защите!
+JWT authentication
+
+≥80% test coverage
+
+Clean, PEP8-compliant code
+
+✅ Ready for demonstration and defense!
